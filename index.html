@@ -1,0 +1,3001 @@
+﻿<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAVON USTOZAI</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (DARK MODE & WHITE MODE)
+       ===================================================================== */
+    :root,
+    html[data-theme="dark"],
+    body[data-theme="dark"] {
+      --bg-page: #070b14;
+      --bg-surface: #0e1627;
+      --bg-elevated: #142038;
+      --bg-input: #080e1b;
+      --bg-header: rgba(10, 16, 30, 0.92);
+      --bg-pill: rgba(255, 255, 255, 0.06);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --accent-primary: #10b981;
+      --accent-primary-ink: #04130d;
+      --accent-secondary: #38bdf8;
+      --accent-secondary-ink: #04121d;
+      --accent-warn: #f59e0b;
+      --accent-warn-ink: #1a1103;
+      --accent-danger: #f43f5e;
+      --orb-1: rgba(16, 185, 129, 0.16);
+      --orb-2: rgba(56, 189, 248, 0.15);
+      --orb-3: rgba(245, 158, 11, 0.12);
+      --snow-flake: rgba(248, 250, 252, 0.88);
+      --shadow-card: 0 18px 42px -18px rgba(0, 0, 0, 0.65);
+      --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.78);
+    }
+
+    html[data-theme="light"],
+    body[data-theme="light"] {
+      --bg-page: #f4f7fc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eef3fa;
+      --bg-input: #f8fafc;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-pill: rgba(15, 23, 42, 0.05);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.24);
+      --accent-primary: #059669;
+      --accent-primary-ink: #ffffff;
+      --accent-secondary: #0284c7;
+      --accent-secondary-ink: #ffffff;
+      --accent-warn: #d97706;
+      --accent-warn-ink: #ffffff;
+      --accent-danger: #e11d48;
+      --orb-1: rgba(16, 185, 129, 0.14);
+      --orb-2: rgba(14, 165, 233, 0.14);
+      --orb-3: rgba(245, 158, 11, 0.14);
+      --snow-flake: rgba(2, 132, 199, 0.62);
+      --shadow-card: 0 14px 34px -14px rgba(15, 23, 42, 0.14);
+      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.24);
+    }
+
+    /* =====================================================================
+       2. BASE RESET & LAYOUT UTILITIES
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* 3D Tugma effekti - Kayfiyatni ko'taruvchi jozibali animatsiyalar */
+    button {
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      transform-style: preserve-3d;
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.03) perspective(500px) rotateX(4deg);
+      filter: brightness(1.08);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px) scale(0.97) perspective(500px) rotateX(-2deg);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    /* =====================================================================
+       3. AMBIENT GLOWS & SNOWFALL CANVAS
+       ===================================================================== */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(85px);
+      transition: background 0.3s ease;
+    }
+
+    .orb-a {
+      width: 420px;
+      height: 420px;
+      top: -110px;
+      left: -100px;
+      background: var(--orb-1);
+    }
+
+    .orb-b {
+      width: 460px;
+      height: 460px;
+      top: 18%;
+      right: -130px;
+      background: var(--orb-2);
+    }
+
+    .orb-c {
+      width: 380px;
+      height: 380px;
+      bottom: -120px;
+      left: 28%;
+      background: var(--orb-3);
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+
+    #snowCanvas.is-off {
+      opacity: 0;
+    }
+
+    /* =====================================================================
+       4. TOP NAVIGATION BAR
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .role-group,
+    .lang-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .role-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .role-btn.active-student {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .role-btn.active-teacher {
+      background: var(--accent-warn);
+      color: var(--accent-warn-ink);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .lang-btn {
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .lang-btn.active {
+      background: var(--accent-secondary);
+      color: var(--accent-secondary-ink);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    }
+
+    .ctrl-btn {
+      padding: 7px 11px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    }
+
+    .ctrl-btn.snow-on {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: var(--accent-secondary);
+    }
+
+    /* Bildirishnoma qo'ng'iroqcha tugmasi */
+    .notif-bell-btn {
+      position: relative;
+      padding: 7px 11px;
+      border-radius: 11px;
+      font-size: 13px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--accent-danger);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(244,63,94,0.5);
+    }
+
+    /* =====================================================================
+       5. CARDS & BUTTON STYLES (3D ENHANCED)
+       ===================================================================== */
+    .main-stage {
+      position: relative;
+      z-index: 5;
+      padding: 28px 0 56px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    .card-elev {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-elev:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.12);
+    }
+
+    .btn-primary {
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-secondary {
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--accent-secondary);
+      color: var(--accent-secondary-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+    }
+    .btn-secondary:hover {
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.5);
+    }
+
+    .btn-warn {
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--accent-warn);
+      color: var(--accent-warn-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    }
+    .btn-warn:hover {
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.5);
+    }
+
+    .btn-ghost {
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+    }
+
+    .btn-danger {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: var(--accent-danger);
+      box-shadow: 0 4px 12px rgba(244,63,94,0.2);
+    }
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.22);
+      box-shadow: 0 8px 20px rgba(244,63,94,0.35);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--accent-secondary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2), 0 4px 12px rgba(0,0,0,0.15);
+      transform: translateY(-1px);
+    }
+
+    /* =====================================================================
+       6. LANDING SCREEN
+       ===================================================================== */
+    .landing-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .hero-center {
+      width: 100%;
+      max-width: 820px;
+      text-align: center;
+      padding: 32px 24px;
+      border-radius: 26px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent-primary);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 4.2vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .hero-desc {
+      margin: 0 auto 22px;
+      max-width: 660px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .hero-pillars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      text-align: left;
+    }
+
+    @media (max-width: 640px) {
+      .hero-pillars {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .auth-panel {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .auth-tab:hover {
+      transform: translateY(-2px);
+    }
+
+    .auth-tab.active-stu {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .auth-tab.active-tea {
+      background: var(--accent-warn);
+      color: var(--accent-warn-ink);
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+    }
+
+    .sub-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .sub-tab {
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .sub-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transform: scale(1.02);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .error-banner {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: var(--accent-danger);
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+
+    /* =====================================================================
+       7. WORKSPACE & 3D ACCORDION SIDEBAR
+       ===================================================================== */
+    .ws-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .ws-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .ws-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ws-sidebar {
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .ws-sidebar {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    .prog-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+
+    .prog-code-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+    }
+
+    .search-box input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-dropdown {
+      margin-top: 6px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      padding: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .search-row:last-child {
+      border-bottom: 0;
+    }
+
+    /* 3D Accordion Group Styles */
+    .nav-group-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--accent-primary);
+      padding: 11px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      margin-top: 6px;
+    }
+
+    .nav-group-btn:hover {
+      transform: translateY(-3px) scale(1.02) perspective(600px) rotateX(4deg);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.25);
+      border-color: var(--accent-primary);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .group-arrow {
+      font-size: 10px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-group-btn.is-collapsed .group-arrow {
+      transform: rotate(-90deg);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 500px;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, transform 0.3s ease;
+      padding-left: 4px;
+      margin-top: 4px;
+      transform-origin: top;
+    }
+
+    .nav-list.is-collapsed {
+      max-height: 0;
+      opacity: 0;
+      transform: scaleY(0.95);
+      pointer-events: none;
+      margin-top: 0;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: left;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .nav-item:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      transform: translateX(5px) translateY(-2px) perspective(400px) rotateX(3deg);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    .nav-item.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent-primary);
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35), 0 6px 18px rgba(16, 185, 129, 0.2);
+      transform: translateX(6px) perspective(400px) rotateX(2deg);
+    }
+
+    .ws-hero {
+      padding: 24px;
+      border-radius: 22px;
+      background: linear-gradient(125deg, #059669 0%, #0284c7 60%, #2563eb 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: 0 20px 40px -15px rgba(2, 132, 199, 0.4);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .overview-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.9fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .overview-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .progress-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      transition: width 0.25s ease;
+    }
+
+    .choice-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 13px;
+      margin: 6px 0;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent-secondary);
+      transform: translateY(-2px) perspective(400px) rotateX(2deg);
+      box-shadow: 0 6px 16px rgba(56,189,248,0.2);
+    }
+
+    .choice-btn.is-correct {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent-primary);
+    }
+
+    .choice-btn.is-wrong {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: var(--accent-danger);
+    }
+
+    .chat-log {
+      height: 240px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+
+    .chat-msg {
+      padding: 10px 13px;
+      border-radius: 14px;
+      margin: 8px 0;
+      max-width: 88%;
+      font-size: 13px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .chat-msg.mine {
+      margin-left: auto;
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .report-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 12.5px;
+    }
+
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      align-items: end;
+      height: 150px;
+      padding-top: 14px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      height: 100%;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 34px;
+      min-height: 10px;
+      border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(180deg, var(--accent-primary), var(--accent-secondary));
+      transition: height 0.4s ease;
+    }
+
+    /* =====================================================================
+       8. MODAL & TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow-modal);
+      animation: scaleUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes scaleUp {
+      from { transform: scale(0.95) translateY(10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .toast-banner {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 70;
+      max-width: 360px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-modal);
+      opacity: 0;
+      transform: translateY(10px) perspective(400px) rotateX(10deg);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0) perspective(400px) rotateX(0deg);
+    }
+
+    .footer-bar {
+      position: relative;
+      z-index: 5;
+      border-top: 1px solid var(--border-subtle);
+      padding: 18px 0 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body data-theme="dark" data-plan="free">
+  <!-- Ambient Background Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-a"></div>
+    <div class="ambient-orb orb-b"></div>
+    <div class="ambient-orb orb-c"></div>
+  </div>
+
+  <!-- Snowfall Canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button type="button" class="brand-link" onclick="goHomeOrWorkspace()">
+        <div class="brand-mark">RU</div>
+        <div>
+          <div id="hdrTitle" class="brand-title">RAVON USTOZAI</div>
+          <div id="hdrSub" class="brand-sub">Student &amp; O‘qituvchi platformasi</div>
+        </div>
+      </button>
+
+      <div class="topbar-controls">
+        <!-- Role Mode Switcher -->
+        <div class="role-group" role="group" aria-label="Role switcher">
+          <button type="button" id="topRoleStudent" class="role-btn active-student" onclick="selectRoleMode('student')">🎓 Student</button>
+          <button type="button" id="topRoleTeacher" class="role-btn" onclick="selectRoleMode('teacher')">👨‍🏫 O‘qituvchi</button>
+        </div>
+
+        <!-- RU / EN / UZ Language Switcher -->
+        <div class="lang-group" role="group" aria-label="Language switcher">
+          <button type="button" id="langBtnRu" class="lang-btn" onclick="setLanguage('ru')">RU</button>
+          <button type="button" id="langBtnEn" class="lang-btn" onclick="setLanguage('en')">EN</button>
+          <button type="button" id="langBtnUz" class="lang-btn active" onclick="setLanguage('uz')">UZ</button>
+        </div>
+
+        <!-- Bildirishnoma qo'ng'iroqcha ikonchasi (Faqat studentlar uchun ko'rinadi) -->
+        <button type="button" id="notifBellBtn" class="notif-bell-btn hidden" onclick="openNotificationsModal()" title="Bildirishnomalar">
+          🔔 <span id="notifBadgeCount" class="notif-badge hidden">0</span>
+        </button>
+
+        <!-- White Mode / Dark Mode Toggle -->
+        <button type="button" id="themeToggleBtn" class="ctrl-btn" onclick="toggleThemeMode()">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">White Mode</span>
+        </button>
+
+        <!-- Snow ON / OFF Toggle -->
+        <button type="button" id="snowToggleBtn" class="ctrl-btn snow-on" onclick="toggleSnowMode()">
+          <span id="snowIcon">❄️</span>
+          <span id="snowLabel">Qor: ON</span>
+        </button>
+
+        <!-- Session Area -->
+        <div id="headerSessionSlot"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-stage">
+    <div class="container">
+      <!-- ===============================================================
+           LANDING SCREEN
+           =============================================================== -->
+      <section id="landingView" class="landing-wrap">
+        <div class="hero-center">
+          <div id="heroBadge" class="hero-badge">❄️ RAVON USTOZAI</div>
+          <h1 id="heroTitle" class="hero-title">RAVON USTOZAI — Student &amp; O‘qituvchi</h1>
+          <p id="heroDesc" class="hero-desc">
+            <strong>RAVON USTOZAI</strong> — bu o‘quv kurslari, mashg‘ulot laboratoriyalari, topshiriqlar va baholashni qulay boshqarish platformasi. <strong>Student</strong> bo‘limiga ro‘yxatdan o‘tib kiring yoki <strong>O‘qituvchi</strong> maxsus login-paroli bilan ishchi maydonga o‘ting.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" id="heroRegBtn" class="btn-primary" onclick="openAuthFocus('student', 'register')">
+              🎓 Ro‘yxatdan o‘tish
+            </button>
+            <button type="button" id="heroLoginBtn" class="btn-secondary" onclick="openAuthFocus('student', 'login')">
+              🔑 Kirish
+            </button>
+            <button type="button" id="heroTeacherBtn" class="btn-warn" onclick="openAuthFocus('teacher', 'login')">
+              🔐 O‘qituvchi
+            </button>
+          </div>
+
+          <div class="hero-pillars">
+            <div class="card-elev">
+              <div id="pillarStudentTitle" style="font-weight:800;font-size:14px;margin-bottom:4px">🎓 Student bo‘limi</div>
+              <div id="pillarStudentDesc" style="font-size:12.5px;color:var(--text-secondary)">
+                Mustaqil ro‘yxatdan o‘ting, fanlarni o‘zlashtiring, mashq laboratoriyalarida ishlang va baholaringizni kuzating.
+              </div>
+            </div>
+            <div class="card-elev">
+              <div id="pillarTeacherTitle" style="font-weight:800;font-size:14px;margin-bottom:4px">🔒 O‘qituvchi bo‘limi (Maxsus kirish)</div>
+              <div id="pillarTeacherDesc" style="font-size:12.5px;color:var(--text-secondary)">
+                Faqat maxsus login (ustoz2026) va parol (RavonUstoz!2026) orqali kiriladi; vazifalar va baholarni boshqaradi.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auth Box -->
+        <div id="authCard" class="card auth-panel">
+          <div class="auth-tabs">
+            <button type="button" id="authTabStudent" class="auth-tab active-stu" onclick="selectRoleMode('student')">🎓 Student</button>
+            <button type="button" id="authTabTeacher" class="auth-tab" onclick="selectRoleMode('teacher')">👨‍🏫 O‘qituvchi</button>
+          </div>
+
+          <!-- Student Register & Login -->
+          <div id="studentAuthBox">
+            <div class="sub-tabs">
+              <button type="button" id="subTabReg" class="sub-tab active" onclick="setStudentMode('register')">Ro‘yxatdan o‘tish</button>
+              <button type="button" id="subTabLogin" class="sub-tab" onclick="setStudentMode('login')">Kirish</button>
+            </div>
+
+            <h2 id="stuAuthHeading" style="margin:0 0 4px;font-size:20px;font-weight:900">Student sifatida ro‘yxatdan o‘tish</h2>
+            <p id="stuAuthSub" style="margin:0 0 16px;font-size:12.5px;color:var(--text-muted)">Ma’lumotlaringizni to'liq kiriting va ishchi maydonga o‘ting</p>
+
+            <!-- Student Registration Form -->
+            <form id="studentRegisterForm" class="form-stack" onsubmit="handleStudentRegister(event)" novalidate>
+              <div>
+                <label id="lblRegName" class="field-label" for="regName">Ism va familiya *</label>
+                <input id="regName" type="text" class="input-control" placeholder="Masalan: Jasurbek Alimov" required />
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label id="lblRegLogin" class="field-label" for="regLogin">Login yoki Email *</label>
+                  <input id="regLogin" type="text" class="input-control" placeholder="Masalan: jasur_stu" required />
+                </div>
+                <div>
+                  <label id="lblRegPass" class="field-label" for="regPassword">Parol (kamida 4 belgi) *</label>
+                  <input id="regPassword" type="password" class="input-control" placeholder="••••" required />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label id="lblRegConfirmPass" class="field-label" for="regConfirmPassword">Parolni tasdiqlash *</label>
+                  <input id="regConfirmPassword" type="password" class="input-control" placeholder="••••" required />
+                </div>
+                <div>
+                  <label id="lblRegPassport" class="field-label" for="regPassport">Pasport / ID</label>
+                  <input id="regPassport" type="text" maxlength="12" class="input-control" placeholder="AB1234567" oninput="this.value=this.value.toUpperCase()" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label id="lblRegBirth" class="field-label" for="regBirth">Tug‘ilgan sana</label>
+                  <input id="regBirth" type="text" maxlength="10" class="input-control" placeholder="15.05.2002" oninput="formatBirthInput(this)" />
+                </div>
+                <div>
+                  <label id="lblRegLang" class="field-label" for="regProgramLang">Dastur tili</label>
+                  <select id="regProgramLang" class="input-control">
+                    <option value="en" selected>EN — English</option>
+                    <option value="ru">RU — Русский</option>
+                    <option value="uz">UZ — O‘zbek tili</option>
+                    <option value="zh">ZH — Xitoy tili (HSK)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="regError" class="error-banner hidden"></div>
+
+              <button type="submit" id="btnRegSubmit" class="btn-primary" style="width:100%">
+                🎓 Ro‘yxatdan o‘tish va kirish
+              </button>
+            </form>
+
+            <!-- Student Login Form -->
+            <form id="studentLoginForm" class="form-stack hidden" onsubmit="handleStudentLogin(event)" novalidate>
+              <div>
+                <label id="lblLoginUser" class="field-label" for="loginUser">Login, Email yoki Ism *</label>
+                <input id="loginUser" type="text" class="input-control" placeholder="student_demo yoki email@mail.com" required />
+              </div>
+
+              <div>
+                <label id="lblLoginPass" class="field-label" for="loginPass">Parol *</label>
+                <input id="loginPass" type="password" class="input-control" placeholder="••••" required />
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--text-secondary);">
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="checkbox" id="rememberMeCheck" style="accent-color:var(--accent-primary);" /> Meni eslab qolish
+                </label>
+                <a href="#" onclick="showToast('Parolni tiklash uchun ustozga murojaat qiling!'); return false;" style="color:var(--accent-secondary); text-decoration:underline;">Parolni unutdingizmi?</a>
+              </div>
+
+              <div class="card-elev" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <span id="demoCredText" style="font-size:12px;color:var(--text-secondary)">Demo: <strong>student_demo</strong> / <strong>1234</strong></span>
+                <button type="button" id="btnFillDemo" class="btn-ghost" onclick="fillDemoStudent()">Demo to‘ldirish</button>
+              </div>
+
+              <div id="loginError" class="error-banner hidden"></div>
+
+              <button type="submit" id="btnLoginSubmit" class="btn-primary" style="width:100%">
+                🔑 Xavfsiz kirish
+              </button>
+            </form>
+          </div>
+
+          <!-- O'qituvchi Special Access Box -->
+          <div id="teacherAuthBox" class="hidden">
+            <h2 id="teaAuthHeading" style="margin:0 0 4px;font-size:20px;font-weight:900">O‘qituvchi maxsus kirishi</h2>
+            <p id="teaAuthSub" style="margin:0 0 14px;font-size:12.5px;color:var(--text-muted)">Faqat maxsus login va parol bilan kiriladi</p>
+
+            <div class="card-elev" style="margin-bottom:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                <span id="teaCredHintTitle" style="font-size:12px;font-weight:800;color:var(--accent-warn)">Maxsus kirish ma’lumotlari:</span>
+                <button type="button" id="btnFillTeacher" class="btn-ghost" onclick="fillSpecialTeacher()">Avto-to‘ldirish</button>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary)">
+                Login: <code style="font-weight:800">ustoz2026</code> • Parol: <code style="font-weight:800">RavonUstoz!2026</code>
+              </div>
+            </div>
+
+            <form id="teacherLoginForm" class="form-stack" onsubmit="handleTeacherLogin(event)" novalidate>
+              <div>
+                <label id="lblTeaLogin" class="field-label" for="teaLogin">Maxsus O‘qituvchi Login *</label>
+                <input id="teaLogin" type="text" class="input-control" placeholder="ustoz2026" required />
+              </div>
+              <div>
+                <label id="lblTeaPass" class="field-label" for="teaPass">Maxsus O‘qituvchi Parol *</label>
+                <input id="teaPass" type="password" class="input-control" placeholder="RavonUstoz!2026" required />
+              </div>
+
+              <div id="teaError" class="error-banner hidden"></div>
+
+              <button type="submit" id="btnTeaSubmit" class="btn-warn" style="width:100%">
+                🔐 O‘qituvchi kabinetiga kirish
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           AUTHENTICATED WORKSPACE
+           =============================================================== -->
+      <section id="workspaceView" class="hidden">
+        <!-- Top Workspace Header Banner -->
+        <div class="card ws-banner">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+              <span id="wsRoleBadge" class="hero-badge" style="margin:0">🎓 RAVON USTOZAI</span>
+              <span id="wsPlanTag" class="btn-ghost" style="padding:3px 10px;border-radius:999px;font-size:11px">FREE ($0)</span>
+            </div>
+            <h2 id="wsUserGreeting" style="margin:0;font-size:22px;font-weight:900">Xush kelibsiz!</h2>
+            <p id="wsUserMeta" style="margin:2px 0 0;font-size:12px;color:var(--text-muted)"></p>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span id="wsMetricWrapper" class="btn-ghost">⭐ <span id="wsMetricLabel">Ball</span>: <strong id="wsMetricValue">0</strong></span>
+            <button type="button" id="wsProfileBtn" class="btn-ghost" onclick="openProfileModal()">👤 Profil</button>
+            <button type="button" id="wsLogoutBtn" class="btn-danger" onclick="logoutSession()">Chiqish</button>
+          </div>
+        </div>
+
+        <!-- Sidebar + Main Page Container -->
+        <div class="ws-grid">
+          <aside class="card ws-sidebar" aria-label="Workspace navigation">
+            <!-- Student / Teacher Switcher inside sidebar if needed, or Program switcher -->
+            <div id="sidebarProgramBox" class="prog-switcher">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0">
+                <div id="progBadge" class="prog-code-box">EN</div>
+                <div style="min-width:0">
+                  <div id="activeProgCaption" style="font-size:10px;color:var(--text-muted)">Faol dastur</div>
+                  <div id="activeProgName" style="font-size:12.5px;font-weight:800;color:var(--accent-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">English</div>
+                </div>
+              </div>
+              <select id="activeProgSelect" aria-label="Active program" class="input-control" style="width:auto;padding:5px 8px;font-size:11px;font-weight:800" onchange="switchProgramLang(this.value)">
+                <option value="en">EN</option>
+                <option value="ru">RU</option>
+                <option value="uz">UZ</option>
+                <option value="zh">ZH</option>
+              </select>
+            </div>
+
+            <!-- Instant Search Input -->
+            <div id="sidebarSearchBox">
+              <div class="search-box">
+                <span style="font-size:12px">🔎</span>
+                <input id="wsSearchInput" type="text" oninput="handleWsSearch()" placeholder="Bo‘lim yoki so‘z izlash…" autocomplete="off" />
+                <button type="button" id="wsSearchClearBtn" class="hidden" style="font-size:11px;font-weight:800" onclick="clearWsSearch()">✕</button>
+              </div>
+              <div id="wsSearchDropdown" class="search-dropdown hidden"></div>
+            </div>
+
+            <!-- 3D Nav Menus (Dynamic for Student vs Teacher) -->
+            <div id="sidebarNavContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </aside>
+
+          <!-- Dynamic Section Viewport -->
+          <div id="wsSectionBody" style="min-width:0"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div id="appModal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+        <h3 id="modalTitle" style="margin:0;font-size:17px;font-weight:900"></h3>
+        <button type="button" class="btn-ghost" style="padding:6px 10px" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="footer-bar">
+    <div id="footerText" class="container">❄️ RAVON USTOZAI • Student &amp; O‘qituvchi Portali</div>
+  </footer>
+
+  <script>
+    /* =====================================================================
+       9. STATE, PERSISTENCE & TRANSLATION DICTIONARY
+       ===================================================================== */
+    const STORAGE_KEY = "ravon_ustozai_complete_v2";
+    const TEACHER_CREDS = { login: "ustoz2026", password: "RavonUstoz!2026" };
+
+    const PROG_INFO = {
+      en: { code: "EN", name: "English" },
+      ru: { code: "RU", name: "Русский" },
+      uz: { code: "UZ", name: "O‘zbek tili" },
+      zh: { code: "ZH", name: "Xitoy tili (HSK)" }
+    };
+
+    const PLANS = {
+      free: { id: "free", name: "Free", price: "$0", period: "/ oy", desc: "Asosiy lug‘at, mashq laboratoriyalari va boshlang‘ich AI Tutor." },
+      standart: { id: "standart", name: "Standart", price: "$8.8", period: "/ oy", desc: "Writing & Esse tekshiruvi, intellektual video darsliklar va kengaytirilgan mashqlar." },
+      pro: { id: "pro", name: "Pro", price: "$15", period: "/ oy", desc: "Chuqurlashtirilgan AI tahlil, ustoz/student rollari va barcha imkoniyatlar." }
+    };
+
+    const VIDEO_LESSONS = [
+      { id: "v1", tier: "standart", title: "1. Intellektual Video Darslik — 1-qism", url: "https://1drv.ms/v/c/0ca6367172f600e4/IQAGiHWVjx2pSL9qOM-pVWqMAXbitT6YwFvpKNNGsfDtqfM?e=VVL4Zu" },
+      { id: "v2", tier: "standart", title: "2. Intellektual Video Darslik — 2-qism", url: "https://1drv.ms/v/c/0ca6367172f600e4/IQACnoM-1a4fTos_b-oCmy8eASpaJLcqkU4QLWWY_8_Ysc8?e=L2GOKF" },
+      { id: "v3", tier: "standart", title: "3. Intellektual Video Darslik — 3-qism", url: "https://1drv.ms/v/c/0ca6367172f600e4/IQAThx8PmUm-Qa7Nlo9ly4wnAYKHfSrBte-z1qD-WsllYPY?e=bb3igw" },
+      { id: "v4", tier: "standart", title: "4. Intellektual Video Darslik — 4-qism", url: "https://1drv.ms/v/c/0ca6367172f600e4/IQDdQkYMbBdVSIe48vRa6gkBAbOpm37BsbMq5ffFQu5iB2s?e=5t6KU9" },
+      { id: "v5", tier: "pro", title: "5. Intellektual Video Darslik — 5-qism", url: "https://1drv.ms/v/c/0ca6367172f600e4/IQBZA24qRfDRS7lf1SIPMCDsAYR0zp0HHlbSyhGzhz2F8M4?e=ruryX8" },
+      { id: "v6", tier: "pro", title: "6. Intellektual Video Darslik — 6-qism", url: "https://1drv.ms/v/c/0ca6367172f600e4/IQB2HHlCpcMyRIZkdhsDQ4MCARdC6gKZKcf0iHZdmvm9yOI?e=3ACbpE" }
+    ];
+
+    const HSK_WORDS = [
+      { hsk: "HSK 1", zh: "你好", py: "nǐ hǎo", tr: "Salom", exZh: "你好！我每天学习汉语。", exUz: "Salom! Men har kuni xitoy tilini o‘rganaman." },
+      { hsk: "HSK 1", zh: "谢谢", py: "xiè xie", tr: "Rahmat", exZh: "非常感谢你的帮助。", exUz: "Yordamingiz uchun katta rahmat." },
+      { hsk: "HSK 1", zh: "学习", py: "xué xí", tr: "O‘rganmoq", exZh: "我喜欢学习新知识。", exUz: "Men yangi bilimlarni o‘rganishni yoqtiraman." },
+      { hsk: "HSK 2", zh: "准备", py: "zhǔn bèi", tr: "Tayyorlanmoq", exZh: "我们准备好了。", exUz: "Biz tayyormiz." },
+      { hsk: "HSK 2", zh: "报告", py: "bào gào", tr: "Hisobot", exZh: "现在开始报告。", exUz: "Endi hisobotni boshlaymiz." },
+      { hsk: "HSK 2", zh: "进步", py: "jìn bù", tr: "Taraqqiyot / o‘sish", exZh: "你的汉语进步很大。", exUz: "Xitoy tilingizda katta o‘sish bor." }
+    ];
+
+    const I18N = {
+      uz: {
+        hdrSub: "Student & O‘qituvchi platformasi",
+        topRoleStudent: "🎓 Student",
+        topRoleTeacher: "👨‍🏫 O‘qituvchi",
+        whiteMode: "White Mode",
+        darkMode: "Dark Mode",
+        snowOn: "Qor: ON",
+        snowOff: "Qor: OFF",
+        signIn: "Kirish",
+        signOut: "Chiqish",
+        heroBadge: "❄️ RAVON USTOZAI",
+        heroTitle: "RAVON USTOZAI — Student & O‘qituvchi",
+        heroDesc: "<strong>RAVON USTOZAI</strong> — bu o‘quv kurslari, mashg‘ulot laboratoriyalari, topshiriqlar va baholashni qulay boshqarish platformasi. <strong>Student</strong> bo‘limiga ro‘yxatdan o‘tib kiring yoki <strong>O‘qituvchi</strong> maxsus login-paroli bilan ishchi maydonga o‘ting.",
+        heroRegBtn: "🎓 Ro‘yxatdan o‘tish",
+        heroLoginBtn: "🔑 Kirish",
+        heroTeacherBtn: "🔐 O‘qituvchi",
+        pillarStudentTitle: "🎓 Student bo‘limi",
+        pillarStudentDesc: "Mustaqil ro‘yxatdan o‘ting, fanlarni o‘zlashtiring, mashq laboratoriyalarida ishlang va baholaringizni kuzating.",
+        pillarTeacherTitle: "🔒 O‘qituvchi bo‘limi (Maxsus kirish)",
+        pillarTeacherDesc: "Faqat maxsus login (ustoz2026) va parol (RavonUstoz!2026) orqali kiriladi; vazifalar va baholarni boshqaradi.",
+        authTabStudent: "🎓 Student",
+        authTabTeacher: "👨‍🏫 O‘qituvchi",
+        subTabReg: "Ro‘yxatdan o‘tish",
+        subTabLogin: "Kirish",
+        stuAuthHeadingReg: "Student sifatida ro‘yxatdan o‘tish",
+        stuAuthSubReg: "Ma’lumotlaringizni to'liq kiriting va ishchi maydonga o‘ting",
+        stuAuthHeadingLogin: "Student kabinetiga kirish",
+        stuAuthSubLogin: "Login va parolingizni kiriting",
+        lblRegName: "Ism va familiya *",
+        phRegName: "Masalan: Jasurbek Alimov",
+        lblRegPass: "Parol *",
+        btnRegSubmit: "🎓 Ro‘yxatdan o‘tish va kirish",
+        lblLoginUser: "Ism, login yoki email *",
+        lblLoginPass: "Parol *",
+        demoCredText: "Demo: <strong>student_demo</strong> / <strong>1234</strong>",
+        btnFillDemo: "Demo to‘ldirish",
+        btnLoginSubmit: "🔑 Kirish",
+        teaAuthHeading: "O‘qituvchi maxsus kirishi",
+        teaAuthSub: "Faqat maxsus login va parol bilan kiriladi",
+        teaCredHintTitle: "Maxsus kirish ma’lumotlari:",
+        btnFillTeacher: "Avto-to‘ldirish",
+        lblTeaLogin: "Maxsus O‘qituvchi Login *",
+        lblTeaPass: "Maxsus O‘qituvchi Parol *",
+        btnTeaSubmit: "🔐 O‘qituvchi kabinetiga kirish",
+        errRegMissing: "Iltimos, barcha majburiy maydonlarni to'ldiring!",
+        errStudentLogin: "Login, ism yoki parol noto‘g‘ri!",
+        errTeacherLogin: "Kirish rad etildi! Maxsus O‘qituvchi login yoki parol noto‘g‘ri.",
+        wsProfileBtn: "👤 Profil",
+        wsLogoutBtn: "Chiqish",
+        activeProgCaption: "Faol dastur",
+        phSearch: "Bo‘lim yoki so‘z izlash…",
+        grpWorkspace: "ISHCHI MAYDON",
+        grpLabs: "MASHG‘ULOT LABLARI",
+        grpPerf: "NATIJALAR",
+        grpTeacher: "O‘QITUVCHI BOSHQARUVI",
+        nav_home: "Overview",
+        nav_plans: "Tariflar & To‘lov",
+        nav_roadmap: "Learning Roadmap",
+        nav_courses: "Course Library",
+        nav_intellect: "Intellektual & Video",
+        nav_chinese: "Xitoy Tili (HSK)",
+        nav_speaking: "Speaking Lab",
+        nav_listening: "Listening Studio",
+        nav_reading: "Reading Lab",
+        nav_writing: "Writing & Esse Lab",
+        nav_grammar: "Grammar Lab",
+        nav_vocab: "Smart Vocabulary",
+        nav_chat: "AI Tutor",
+        nav_simulator: "Scenario Simulator",
+        nav_placement: "Placement Assessment",
+        nav_progress: "My Progress",
+        nav_achievements: "Achievements",
+        nav_versions: "Versiyalar",
+        nav_tea_dashboard: "Ustoz Paneli",
+        nav_tea_tasks: "Topshiriqlar berish",
+        nav_tea_students: "Kursantlar ro‘yxati",
+        footerText: "❄️ RAVON USTOZAI • Student & O‘qituvchi Portali",
+        toastSnowOn: "❄️ Qor yog‘ishi yoqildi (Qor: ON)",
+        toastSnowOff: "☁️ Qor yog‘ishi o‘chirildi (Qor: OFF)",
+        toastLight: "☀️ White Mode faollashtirildi",
+        toastDark: "🌙 Dark Mode faollashtirildi",
+        toastLang: "🌐 Til o‘zgartirildi: {lang}",
+        toastWelcomeStudent: "🎓 Xush kelibsiz, {name}!",
+        toastWelcomeTeacher: "👨‍🏫 O‘qituvchi interfeysiga xush kelibsiz!",
+        toastLogout: "Tizimdan chiqildi.",
+        toastTaskAdded: "📌 Topshiriq berildi va kursantlarga bildirishnoma yuborildi!",
+        toastGradeSaved: "⭐ Baho yangilandi: {grade}%"
+      },
+      ru: {
+        hdrSub: "Платформа для Student и O‘qituvchi",
+        topRoleStudent: "🎓 Student",
+        topRoleTeacher: "👨‍🏫 O‘qituvchi",
+        whiteMode: "White Mode",
+        darkMode: "Dark Mode",
+        snowOn: "Qor: ON",
+        snowOff: "Qor: OFF",
+        signIn: "Войти",
+        signOut: "Выйти",
+        heroBadge: "❄️ RAVON USTOZAI",
+        heroTitle: "RAVON USTOZAI — Student & O‘qituvchi",
+        heroDesc: "<strong>RAVON USTOZAI</strong> — платформа для удобного управления курсами, учебными лабораториями, заданиями и оценками.",
+        heroRegBtn: "🎓 Регистрация",
+        heroLoginBtn: "🔑 Войти",
+        heroTeacherBtn: "🔐 O‘qituvchi",
+        pillarStudentTitle: "🎓 Раздел Student",
+        pillarStudentDesc: "Пройдите регистрацию, изучайте предметы, работайте в лабораториях и следите за оценками.",
+        pillarTeacherTitle: "🔒 Раздел O‘qituvchi (Спецвход)",
+        pillarTeacherDesc: "Доступ только по специальному логину (ustoz2026) и паролю (RavonUstoz!2026).",
+        authTabStudent: "🎓 Student",
+        authTabTeacher: "👨‍🏫 O‘qituvchi",
+        subTabReg: "Регистрация",
+        subTabLogin: "Вход",
+        stuAuthHeadingReg: "Регистрация как Student",
+        stuAuthSubReg: "Введите полные данные и перейдите в рабочее пространство",
+        stuAuthHeadingLogin: "Вход в кабинет Student",
+        stuAuthSubLogin: "Введите ваш логин и пароль",
+        lblRegName: "Имя и фамилия *",
+        phRegName: "Например: Жасурбек Алимов",
+        lblRegPass: "Пароль *",
+        btnRegSubmit: "🎓 Зарегистрироваться и войти",
+        lblLoginUser: "Логин, email или имя *",
+        lblLoginPass: "Пароль *",
+        demoCredText: "Демо: <strong>student_demo</strong> / <strong>1234</strong>",
+        btnFillDemo: "Заполнить демо",
+        btnLoginSubmit: "🔑 Войти",
+        teaAuthHeading: "Специальный вход O‘qituvchi",
+        teaAuthSub: "Доступ только по специальному логину и паролю",
+        teaCredHintTitle: "Специальные данные входа:",
+        btnFillTeacher: "Автозаполнение",
+        lblTeaLogin: "Специальный логин O‘qituvchi *",
+        lblTeaPass: "Специальный пароль O‘qituvchi *",
+        btnTeaSubmit: "🔐 Войти в кабинет O‘qituvchi",
+        errRegMissing: "Заполните все обязательные поля!",
+        errStudentLogin: "Неверный логин, имя или пароль Student!",
+        errTeacherLogin: "Доступ запрещён! Неверный специальный логин или пароль O‘qituvchi.",
+        wsProfileBtn: "👤 Профиль",
+        wsLogoutBtn: "Выйти",
+        activeProgCaption: "Активная программа",
+        phSearch: "Поиск разделов или слов…",
+        grpWorkspace: "РАБОЧЕЕ ПРОСТРАНСТВО",
+        grpLabs: "ЛАБОРАТОРИИ",
+        grpPerf: "РЕЗУЛЬТАТЫ",
+        grpTeacher: "УПРАВЛЕНИЕ УЧИТЕЛЯ",
+        nav_home: "Overview",
+        nav_plans: "Тарифы и оплата",
+        nav_roadmap: "Learning Roadmap",
+        nav_courses: "Course Library",
+        nav_intellect: "Интеллект и видео",
+        nav_chinese: "Китайский язык (HSK)",
+        nav_speaking: "Speaking Lab",
+        nav_listening: "Listening Studio",
+        nav_reading: "Reading Lab",
+        nav_writing: "Writing & Esse Lab",
+        nav_grammar: "Grammar Lab",
+        nav_vocab: "Smart Vocabulary",
+        nav_chat: "AI Tutor",
+        nav_simulator: "Scenario Simulator",
+        nav_placement: "Placement Assessment",
+        nav_progress: "My Progress",
+        nav_achievements: "Achievements",
+        nav_versions: "Версии",
+        nav_tea_dashboard: "Панель учителя",
+        nav_tea_tasks: "Выдача заданий",
+        nav_tea_students: "Список курсантов",
+        footerText: "❄️ RAVON USTOZAI • Портал Student и O‘qituvchi",
+        toastSnowOn: "❄️ Снегопад включён (Qor: ON)",
+        toastSnowOff: "☁️ Снегопад выключен (Qor: OFF)",
+        toastLight: "☀️ Включён White Mode",
+        toastDark: "🌙 Включён Dark Mode",
+        toastLang: "🌐 Язык изменён: {lang}",
+        toastWelcomeStudent: "🎓 Добро пожаловать, {name}!",
+        toastWelcomeTeacher: "👨‍🏫 Добро пожаловать в интерфейс O‘qituvchi!",
+        toastLogout: "Выход выполнен.",
+        toastTaskAdded: "📌 Задание выдано и разослано курсантам!",
+        toastGradeSaved: "⭐ Оценка обновлена: {grade}%"
+      },
+      en: {
+        hdrSub: "Platform for Student & O‘qituvchi",
+        topRoleStudent: "🎓 Student",
+        topRoleTeacher: "👨‍🏫 O‘qituvchi",
+        whiteMode: "White Mode",
+        darkMode: "Dark Mode",
+        snowOn: "Qor: ON",
+        snowOff: "Qor: OFF",
+        signIn: "Sign In",
+        signOut: "Sign Out",
+        heroBadge: "❄️ RAVON USTOZAI",
+        heroTitle: "RAVON USTOZAI — Student & O‘qituvchi",
+        heroDesc: "<strong>RAVON USTOZAI</strong> is a focused platform for managing study courses, training labs, assignments, and grades.",
+        heroRegBtn: "🎓 Register",
+        heroLoginBtn: "🔑 Login",
+        heroTeacherBtn: "🔐 O‘qituvchi",
+        pillarStudentTitle: "🎓 Student Section",
+        pillarStudentDesc: "Register independently, complete courses, practice in training labs, and monitor your grades.",
+        pillarTeacherTitle: "🔒 O‘qituvchi Section (Special Access)",
+        pillarTeacherDesc: "Restricted to special login (ustoz2026) and password (RavonUstoz!2026).",
+        authTabStudent: "🎓 Student",
+        authTabTeacher: "👨‍🏫 O‘qituvchi",
+        subTabReg: "Register",
+        subTabLogin: "Login",
+        stuAuthHeadingReg: "Register as Student",
+        stuAuthSubReg: "Enter your full details and open the workspace",
+        stuAuthHeadingLogin: "Student Workspace Sign In",
+        stuAuthSubLogin: "Enter your login and password",
+        lblRegName: "Full name *",
+        phRegName: "e.g. Jasurbek Alimov",
+        lblRegPass: "Password *",
+        btnRegSubmit: "🎓 Register & Enter",
+        lblLoginUser: "Login, email or name *",
+        lblLoginPass: "Password *",
+        demoCredText: "Demo: <strong>student_demo</strong> / <strong>1234</strong>",
+        btnFillDemo: "Fill demo",
+        btnLoginSubmit: "🔑 Login",
+        teaAuthHeading: "O‘qituvchi Special Access",
+        teaAuthSub: "Restricted access via special login and password",
+        teaCredHintTitle: "Special sign-in details:",
+        btnFillTeacher: "Auto-fill",
+        lblTeaLogin: "Special O‘qituvchi Login *",
+        lblTeaPass: "Special O‘qituvchi Password *",
+        btnTeaSubmit: "🔐 Enter O‘qituvchi Workspace",
+        errRegMissing: "Please fill in all required fields!",
+        errStudentLogin: "Invalid Student login, name or password!",
+        errTeacherLogin: "Access denied! Invalid special O‘qituvchi login or password.",
+        wsProfileBtn: "👤 Profile",
+        wsLogoutBtn: "Sign Out",
+        activeProgCaption: "Active program",
+        phSearch: "Search sections or words…",
+        grpWorkspace: "WORKSPACE",
+        grpLabs: "TRAINING LABS",
+        grpPerf: "PERFORMANCE",
+        grpTeacher: "TEACHER CONTROLS",
+        nav_home: "Overview",
+        nav_plans: "Plans & Payment",
+        nav_roadmap: "Learning Roadmap",
+        nav_courses: "Course Library",
+        nav_intellect: "Intellectual & Video",
+        nav_chinese: "Chinese (HSK)",
+        nav_speaking: "Speaking Lab",
+        nav_listening: "Listening Studio",
+        nav_reading: "Reading Lab",
+        nav_writing: "Writing & Esse Lab",
+        nav_grammar: "Grammar Lab",
+        nav_vocab: "Smart Vocabulary",
+        nav_chat: "AI Tutor",
+        nav_simulator: "Scenario Simulator",
+        nav_placement: "Placement Assessment",
+        nav_progress: "My Progress",
+        nav_achievements: "Achievements",
+        nav_versions: "Versions",
+        nav_tea_dashboard: "Teacher Dashboard",
+        nav_tea_tasks: "Assign Tasks",
+        nav_tea_students: "Student Roster",
+        footerText: "❄️ RAVON USTOZAI • Student & O‘qituvchi Portal",
+        toastSnowOn: "❄️ Snowfall enabled (Qor: ON)",
+        toastSnowOff: "☁️ Snowfall disabled (Qor: OFF)",
+        toastLight: "☀️ White Mode enabled",
+        toastDark: "🌙 Dark Mode enabled",
+        toastLang: "🌐 Language changed: {lang}",
+        toastWelcomeStudent: "🎓 Welcome, {name}!",
+        toastWelcomeTeacher: "👨‍🏫 Welcome to O‘qituvchi interface!",
+        toastLogout: "Signed out.",
+        toastTaskAdded: "📌 Assignment assigned and broadcasted to students!",
+        toastGradeSaved: "⭐ Grade updated: {grade}%"
+      }
+    };
+
+    function createInitialState() {
+      return {
+        lang: "uz",
+        theme: "dark",
+        snow: true,
+        activeRoleTab: "student",
+        studentAuthMode: "register",
+        navOpenGroups: { workspace: true, labs: false, perf: false, teacher: true },
+        session: null,
+        page: "home",
+        program: "en",
+        courseFilter: "all",
+        plan: "free",
+        xp: 1240,
+        streak: 7,
+        wordsToday: 6,
+        notifications: [
+          { id: "n1", text: "Ustoz tomonidan yangi topshiriq qo'shildi: Amaliy topshiriq", time: "Bugun", read: false }
+        ],
+        students: [
+          { id: "s1", name: "Madina Karimova", login: "student_demo", password: "1234", level: "A2", program: "en", grade: 92 },
+          { id: "s2", name: "Sardorbek Tursunov", login: "sardor_stu", password: "1234", level: "B1", program: "ru", grade: 88 }
+        ],
+        courses: [
+          { id: "c1", lang: "en", emoji: "🇬🇧", title: "English & Communication — A2", lessons: 24, pct: 65 },
+          { id: "c2", lang: "ru", emoji: "🇷🇺", title: "Русский язык и практика", lessons: 20, pct: 55 },
+          { id: "c3", lang: "uz", emoji: "🇺🇿", title: "O‘zbek tili va yozma nutq", lessons: 16, pct: 75 },
+          { id: "c4", lang: "zh", emoji: "🀄", emoji2: "HSK", title: "Xitoy tili (HSK 1–2) & Pinyin", lessons: 12, pct: 50 }
+        ],
+        assignments: [
+          { id: "a1", title: "Amaliy topshiriq va qisqa hisobot", due: "15-yanvar", doneBy: ["s1"] },
+          { id: "a2", title: "Lug‘at va grammatika mashqi", due: "20-yanvar", doneBy: ["s1", "s2"] }
+        ],
+        dailyWords: [
+          { tag: "EN • A2", word: "accomplish", tr: "muvaffaqiyatli bajarmoq", ex: "We accomplished our daily study target on time." },
+          { tag: "RU • A2", word: "впечатление", tr: "taassurot", ex: "У меня осталось хорошее впечатление от урока." },
+          { tag: "UZ • B1", word: "mutolaa", tr: "diqqat bilan o‘qish", ex: "Har kuni mutolaa qilish lug‘atni boyitadi." },
+          { tag: "ZH • HSK 1", word: "你好 (nǐ hǎo)", tr: "salom", ex: "你好！我每天学习汉语。" }
+        ],
+        wordIdx: 0,
+        savedWords: [
+          { word: "accomplish", tr: "muvaffaqiyatli bajarmoq", note: "Asosiy lug‘at" },
+          { word: "你好 (nǐ hǎo)", tr: "salom", note: "HSK 1" }
+        ],
+        activities: [
+          { icon: "📘", text: "«accomplish» Smart Vocabulary ga qo‘shildi", time: "Bugun" },
+          { icon: "🎯", text: "A2 daraja tekshiruvi bajarildi", time: "Kecha" }
+        ],
+        chatLog: [
+          { from: "ai", text: "Salom! Men RAVON USTOZAI AI Tutor. Savol, tarjima, esse yoki grammatika bo‘yicha yordam beraman.", meta: "AI Tutor" }
+        ],
+        readingIdx: 0,
+        showTranslation: false,
+        readingQuizAns: {},
+        readingCheck: null,
+        listeningIdx: 0,
+        showTranscript: false,
+        listeningQuizAns: {},
+        listeningCheck: null,
+        writingIdx: 0,
+        writingDrafts: {},
+        writingCheck: null,
+        grammarAns: {},
+        speakingTurns: [{ role: "ai", text: "Summarize what you practiced today and share one goal for tomorrow.", meta: "Speaking Lab" }],
+        speakingCheck: null,
+        simTurns: [{ role: "ai", text: "Coordinator: Hello! Share your progress on today’s lesson.", meta: "Scenario Simulator" }],
+        simCheck: null,
+        placementAns: {},
+        placementRes: null
+      };
+    }
+
+    function loadAppState() {
+      const base = createInitialState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return base;
+        return {
+          ...base,
+          ...parsed,
+          lang: ["ru", "en", "uz"].includes(parsed.lang) ? parsed.lang : "uz",
+          theme: parsed.theme === "light" ? "light" : "dark",
+          snow: typeof parsed.snow === "boolean" ? parsed.snow : true,
+          navOpenGroups: parsed.navOpenGroups && typeof parsed.navOpenGroups === "object" ? parsed.navOpenGroups : base.navOpenGroups,
+          notifications: Array.isArray(parsed.notifications) ? parsed.notifications : base.notifications,
+          students: Array.isArray(parsed.students) && parsed.students.length ? parsed.students : base.students,
+          courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : base.courses,
+          assignments: Array.isArray(parsed.assignments) ? parsed.assignments : base.assignments
+        };
+      } catch (_) {
+        return base;
+      }
+    }
+
+    const state = loadAppState();
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function tr(key, vars = {}) {
+      const pack = I18N[state.lang] || I18N.uz;
+      let str = pack[key] ?? I18N.uz[key] ?? key;
+      for (const [k, v] of Object.entries(vars)) {
+        str = str.replaceAll(`{${k}}`, String(v));
+      }
+      return str;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => box.classList.remove("show"), 2600);
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("appModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("appModal").classList.remove("open");
+    }
+
+    /* =====================================================================
+       10. SNOWFALL CANVAS ENGINE
+       ===================================================================== */
+    const snowEngine = (() => {
+      const canvas = document.getElementById("snowCanvas");
+      const ctx = canvas ? canvas.getContext("2d") : null;
+      let flakes = [];
+      let w = 0;
+      let h = 0;
+      let rafId = null;
+
+      function buildFlakes() {
+        const count = Math.min(110, Math.max(45, Math.floor((w * h) / 16000)));
+        flakes = Array.from({ length: count }, (_, idx) => ({
+          x: (idx * 73 + 19) % Math.max(1, w),
+          y: (idx * 137 + 29) % Math.max(1, h),
+          r: 1.5 + (idx % 3) * 1.15,
+          vy: 0.7 + (idx % 4) * 0.35,
+          drift: ((idx % 5) - 2) * 0.25,
+          phase: idx * 0.7
+        }));
+      }
+
+      function resize() {
+        if (!canvas) return;
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        buildFlakes();
+      }
+
+      function draw() {
+        if (!ctx || !canvas) return;
+        ctx.clearRect(0, 0, w, h);
+        if (!state.snow) {
+          rafId = null;
+          return;
+        }
+        const flakeStyle = getComputedStyle(document.documentElement).getPropertyValue("--snow-flake").trim() || "rgba(248,250,252,0.85)";
+        ctx.fillStyle = flakeStyle;
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.phase += 0.02;
+          f.x += f.drift + Math.sin(f.phase) * 0.3;
+          if (f.y > h + 8) {
+            f.y = -8;
+            f.x = Math.random() * w;
+          }
+          if (f.x > w + 8) f.x = -8;
+          if (f.x < -8) f.x = w + 8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(draw);
+      }
+
+      function sync() {
+        if (!canvas) return;
+        canvas.classList.toggle("is-off", !state.snow);
+        if (state.snow && !rafId) {
+          resize();
+          rafId = requestAnimationFrame(draw);
+        } else if (!state.snow && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+          if (ctx) ctx.clearRect(0, 0, w, h);
+        }
+      }
+
+      window.addEventListener("resize", resize);
+      return { sync, resize };
+    })();
+
+    function toggleSnowMode() {
+      state.snow = !state.snow;
+      persistState();
+      applyChromeState();
+      snowEngine.sync();
+      showToast(state.snow ? tr("toastSnowOn") : tr("toastSnowOff"));
+    }
+
+    /* =====================================================================
+       11. THEME & LANGUAGE
+       ===================================================================== */
+    function toggleThemeMode() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      persistState();
+      applyChromeState();
+      showToast(state.theme === "light" ? tr("toastLight") : tr("toastDark"));
+    }
+
+    function setLanguage(lang) {
+      if (!["ru", "en", "uz"].includes(lang)) return;
+      state.lang = lang;
+      persistState();
+      applyChromeState();
+      renderView();
+      showToast(tr("toastLang", { lang: lang.toUpperCase() }));
+    }
+
+    function applyChromeState() {
+      const theme = state.theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+      document.body.setAttribute("data-theme", theme);
+      document.body.setAttribute("data-plan", state.plan || "free");
+      document.documentElement.lang = state.lang;
+      document.title = "RAVON USTOZAI";
+
+      document.getElementById("langBtnRu").classList.toggle("active", state.lang === "ru");
+      document.getElementById("langBtnEn").classList.toggle("active", state.lang === "en");
+      document.getElementById("langBtnUz").classList.toggle("active", state.lang === "uz");
+
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = tr("whiteMode");
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = tr("darkMode");
+      }
+
+      const snowBtn = document.getElementById("snowToggleBtn");
+      const snowIcon = document.getElementById("snowIcon");
+      const snowLabel = document.getElementById("snowLabel");
+      snowBtn.classList.toggle("snow-on", Boolean(state.snow));
+      snowIcon.textContent = state.snow ? "❄️" : "☁️";
+      snowLabel.textContent = state.snow ? tr("snowOn") : tr("snowOff");
+
+      const setT = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      const setH = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      };
+      const setP = (id, ph) => {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = ph;
+      };
+
+      setT("hdrTitle", "RAVON USTOZAI");
+      setT("hdrSub", tr("hdrSub"));
+      setT("topRoleStudent", tr("topRoleStudent"));
+      setT("topRoleTeacher", tr("topRoleTeacher"));
+
+      setT("heroBadge", tr("heroBadge"));
+      setT("heroTitle", tr("heroTitle"));
+      setH("heroDesc", tr("heroDesc"));
+      setT("heroRegBtn", tr("heroRegBtn"));
+      setT("heroLoginBtn", tr("heroLoginBtn"));
+      setT("heroTeacherBtn", tr("heroTeacherBtn"));
+
+      setT("pillarStudentTitle", tr("pillarStudentTitle"));
+      setT("pillarStudentDesc", tr("pillarStudentDesc"));
+      setT("pillarTeacherTitle", tr("pillarTeacherTitle"));
+      setT("pillarTeacherDesc", tr("pillarTeacherDesc"));
+
+      setT("authTabStudent", tr("authTabStudent"));
+      setT("authTabTeacher", tr("authTabTeacher"));
+      setT("subTabReg", tr("subTabReg"));
+      setT("subTabLogin", tr("subTabLogin"));
+
+      if (state.studentAuthMode === "register") {
+        setT("stuAuthHeading", tr("stuAuthHeadingReg"));
+        setT("stuAuthSub", tr("stuAuthSubReg"));
+      } else {
+        setT("stuAuthHeading", tr("stuAuthHeadingLogin"));
+        setT("stuAuthSub", tr("stuAuthSubLogin"));
+      }
+
+      setT("lblRegName", tr("lblRegName"));
+      setP("regName", tr("phRegName"));
+      setT("lblRegPass", tr("lblRegPass"));
+      setT("btnRegSubmit", tr("btnRegSubmit"));
+
+      setT("lblLoginUser", tr("lblLoginUser"));
+      setT("lblLoginPass", tr("lblLoginPass"));
+      setH("demoCredText", tr("demoCredText"));
+      setT("btnFillDemo", tr("btnFillDemo"));
+      setT("btnLoginSubmit", tr("btnLoginSubmit"));
+
+      setT("teaAuthHeading", tr("teaAuthHeading"));
+      setT("teaAuthSub", tr("teaAuthSub"));
+      setT("teaCredHintTitle", tr("teaCredHintTitle"));
+      setT("btnFillTeacher", tr("btnFillTeacher"));
+      setT("lblTeaLogin", tr("lblTeaLogin"));
+      setT("lblTeaPass", tr("lblTeaPass"));
+      setT("btnTeaSubmit", tr("btnTeaSubmit"));
+
+      setT("wsProfileBtn", tr("wsProfileBtn"));
+      setT("wsLogoutBtn", tr("wsLogoutBtn"));
+      setT("activeProgCaption", tr("activeProgCaption"));
+      setP("wsSearchInput", tr("phSearch"));
+      setT("footerText", tr("footerText"));
+
+      renderHeaderSlot();
+      syncRoleButtons();
+      renderSidebarNavigation();
+    }
+
+    function renderHeaderSlot() {
+      const slot = document.getElementById("headerSessionSlot");
+      const bell = document.getElementById("notifBellBtn");
+      if (!slot) return;
+
+      if (!state.session) {
+        if (bell) bell.classList.add("hidden");
+        slot.innerHTML = `<button type="button" class="btn-primary" style="padding:7px 13px;font-size:12px" onclick="openAuthFocus('student','login')">${esc(tr("signIn"))}</button>`;
+      } else {
+        const isTeacher = state.session.role === "teacher";
+        if (bell) {
+          bell.classList.toggle("hidden", isTeacher);
+          updateNotificationBadge();
+        }
+        slot.innerHTML = `
+          <span class="btn-ghost" style="padding:6px 11px;font-size:12px">${isTeacher ? "👨‍🏫" : "🎓"} ${esc(state.session.name)}</span>
+          <button type="button" class="btn-danger" style="padding:6px 11px;font-size:12px" onclick="logoutSession()">${esc(tr("signOut"))}</button>
+        `;
+      }
+    }
+
+    function updateNotificationBadge() {
+      const badge = document.getElementById("notifBadgeCount");
+      if (!badge) return;
+      const unreadCount = state.notifications.filter(n => !n.read).length;
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function openNotificationsModal() {
+      // Mark as read
+      state.notifications.forEach(n => n.read = true);
+      persistState();
+      updateNotificationBadge();
+
+      const html = `
+        <div class="form-stack">
+          ${state.notifications.length === 0 ? `<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:20px;">Bildirishnomalar yo'q.</div>` :
+            state.notifications.map(n => `
+              <div class="card-elev" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div>
+                  <div style="font-size:13px;font-weight:700;">${esc(n.text)}</div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${esc(n.time)}</div>
+                </div>
+                <button type="button" class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="deleteNotif('${esc(n.id)}')">✕</button>
+              </div>
+            `).join("")}
+        </div>
+      `;
+      openModal("Kursant Bildirishnomalari (Notifications)", html);
+    }
+
+    function deleteNotif(id) {
+      state.notifications = state.notifications.filter(n => n.id !== id);
+      persistState();
+      closeModal();
+      openNotificationsModal();
+      updateNotificationBadge();
+    }
+
+    function syncRoleButtons() {
+      const isStu = state.activeRoleTab === "student";
+      const topStu = document.getElementById("topRoleStudent");
+      const topTea = document.getElementById("topRoleTeacher");
+      const tabStu = document.getElementById("authTabStudent");
+      const tabTea = document.getElementById("authTabTeacher");
+      const stuBox = document.getElementById("studentAuthBox");
+      const teaBox = document.getElementById("teacherAuthBox");
+
+      topStu.className = isStu ? "role-btn active-student" : "role-btn";
+      topTea.className = !isStu ? "role-btn active-teacher" : "role-btn";
+      tabStu.className = isStu ? "auth-tab active-stu" : "auth-tab";
+      tabTea.className = !isStu ? "auth-tab active-tea" : "auth-tab";
+
+      stuBox.classList.toggle("hidden", !isStu);
+      teaBox.classList.toggle("hidden", isStu);
+    }
+
+    function setStudentMode(mode) {
+      state.studentAuthMode = mode === "login" ? "login" : "register";
+      persistState();
+      const isReg = state.studentAuthMode === "register";
+      document.getElementById("subTabReg").classList.toggle("active", isReg);
+      document.getElementById("subTabLogin").classList.toggle("active", !isReg);
+      document.getElementById("studentRegisterForm").classList.toggle("hidden", !isReg);
+      document.getElementById("studentLoginForm").classList.toggle("hidden", isReg);
+      document.getElementById("regError").classList.add("hidden");
+      document.getElementById("loginError").classList.add("hidden");
+      applyChromeState();
+    }
+
+    function selectRoleMode(role) {
+      state.activeRoleTab = role === "teacher" ? "teacher" : "student";
+      persistState();
+      if (state.session) {
+        if (role === "teacher" && state.session.role !== "teacher") {
+          state.session = null;
+          persistState();
+          renderView();
+        } else if (role === "student" && state.session.role === "teacher") {
+          state.session = null;
+          persistState();
+          renderView();
+        }
+      }
+      syncRoleButtons();
+    }
+
+    function openAuthFocus(role, subMode = "register") {
+      state.activeRoleTab = role;
+      if (role === "student") {
+        setStudentMode(subMode);
+      }
+      syncRoleButtons();
+      const card = document.getElementById("authCard");
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function goHomeOrWorkspace() {
+      if (state.session) {
+        navigateTo("home");
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    /* =====================================================================
+       12. AUTHENTICATION HANDLERS
+       ===================================================================== */
+    function fillDemoStudent() {
+      document.getElementById("loginUser").value = "student_demo";
+      document.getElementById("loginPass").value = "1234";
+      document.getElementById("loginError").classList.add("hidden");
+    }
+
+    function fillSpecialTeacher() {
+      document.getElementById("teaLogin").value = TEACHER_CREDS.login;
+      document.getElementById("teaPass").value = TEACHER_CREDS.password;
+      document.getElementById("teaError").classList.add("hidden");
+    }
+
+    function formatBirthInput(input) {
+      let v = input.value.replace(/\D/g, "");
+      if (v.length > 2 && v.length <= 4) {
+        v = v.slice(0, 2) + "." + v.slice(2);
+      } else if (v.length > 4) {
+        v = v.slice(0, 2) + "." + v.slice(2, 4) + "." + v.slice(4, 8);
+      }
+      input.value = v;
+    }
+
+    function handleStudentRegister(ev) {
+      ev.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const login = document.getElementById("regLogin").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirmPassword = document.getElementById("regConfirmPassword").value;
+      const passport = document.getElementById("regPassport").value.trim();
+      const birth = document.getElementById("regBirth").value.trim();
+      const programLang = document.getElementById("regProgramLang").value;
+      const errBox = document.getElementById("regError");
+
+      if (!name || !login || !password) {
+        errBox.textContent = "Iltimos, barcha majburiy maydonlarni to'ldiring!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (password.length < 4) {
+        errBox.textContent = "Parol kamida 4 ta belgidan iborat bo'lishi kerak!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        errBox.textContent = "Kiritilgan parollar bir xil emas!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (state.students.some((s) => s.login.toLowerCase() === login.toLowerCase())) {
+        errBox.textContent = "Bu login allaqachon band qilingan. Boshqa login kiriting!";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+
+      const newStu = {
+        id: "s-" + Date.now(),
+        name,
+        login,
+        password,
+        passport: passport || "N/A",
+        birth: birth || "N/A",
+        program: programLang,
+        level: "A2",
+        grade: 85
+      };
+      state.students.push(newStu);
+      state.program = programLang;
+      state.page = "home";
+      state.session = { role: "student", studentId: newStu.id, name: newStu.name, login: newStu.login, level: newStu.level };
+      state.activities.unshift({ icon: "🎓", text: `${name} — Student sifatida ro'yxatdan o'tdi`, time: "Hozir" });
+      persistState();
+      renderView();
+      showToast(tr("toastWelcomeStudent", { name }));
+    }
+
+    function handleStudentLogin(ev) {
+      ev.preventDefault();
+      const userInput = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const errBox = document.getElementById("loginError");
+
+      const found = state.students.find(
+        (s) =>
+          (s.login.toLowerCase() === userInput.toLowerCase() || s.name.toLowerCase() === userInput.toLowerCase()) &&
+          s.password === password
+      );
+
+      if (!found) {
+        errBox.textContent = tr("errStudentLogin");
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      state.program = found.program || state.program || "en";
+      state.page = "home";
+      state.session = { role: "student", studentId: found.id, name: found.name, login: found.login, level: found.level || "A2" };
+      persistState();
+      renderView();
+      showToast(tr("toastWelcomeStudent", { name: found.name }));
+    }
+
+    function handleTeacherLogin(ev) {
+      ev.preventDefault();
+      const login = document.getElementById("teaLogin").value.trim();
+      const password = document.getElementById("teaPass").value;
+      const errBox = document.getElementById("teaError");
+
+      if (login !== TEACHER_CREDS.login || password !== TEACHER_CREDS.password) {
+        errBox.textContent = tr("errTeacherLogin");
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      state.page = "tea_dashboard";
+      state.session = { role: "teacher", name: "O‘qituvchi", login: TEACHER_CREDS.login };
+      persistState();
+      renderView();
+      showToast(tr("toastWelcomeTeacher"));
+    }
+
+    function logoutSession() {
+      state.session = null;
+      persistState();
+      renderView();
+      showToast(tr("toastLogout"));
+    }
+
+    /* =====================================================================
+       13. TEACHER ASSIGNMENT & GRADING CONTROLS
+       ===================================================================== */
+    function handleTeacherAssignTask(ev) {
+      ev.preventDefault();
+      const title = document.getElementById("teaTaskTitle").value.trim();
+      const due = document.getElementById("teaTaskDue").value.trim();
+      if (!title || !due) return;
+
+      const newAssignment = {
+        id: "a-" + Date.now(),
+        title,
+        due,
+        doneBy: []
+      };
+      state.assignments.unshift(newAssignment);
+
+      // Studentlar bildirishnomasiga qo'shish
+      state.notifications.unshift({
+        id: "n-" + Date.now(),
+        text: `Ustoz yangi topshiriq berdi: ${title} (Muddat: ${due})`,
+        time: "Hozir",
+        read: false
+      });
+
+      state.activities.unshift({ icon: "📌", text: title, time: due });
+      persistState();
+      ev.target.reset();
+      renderSection();
+      updateNotificationBadge();
+      showToast(tr("toastTaskAdded"));
+    }
+
+    function saveStudentGrade(studentId) {
+      const inp = document.getElementById(`gradeInp-${studentId}`);
+      if (!inp) return;
+      const val = Math.max(0, Math.min(100, Number(inp.value) || 0));
+      const stu = state.students.find((s) => s.id === studentId);
+      if (!stu) return;
+      stu.grade = val;
+      persistState();
+      renderSection();
+      showToast(tr("toastGradeSaved", { grade: val }));
+    }
+
+    /* =====================================================================
+       14. 3D ACCORDION & WORKSPACE NAVIGATION
+       ===================================================================== */
+    const PAGE_GROUP_MAP = {
+      home: "workspace", plans: "workspace", roadmap: "workspace", courses: "workspace", intellect: "workspace",
+      chinese: "labs", speaking: "labs", listening: "labs", reading: "labs", writing: "labs",
+      grammar: "labs", vocab: "labs", chat: "labs", simulator: "labs",
+      placement: "perf", progress: "perf", achievements: "perf", versions: "perf",
+      tea_dashboard: "teacher", tea_tasks: "teacher", tea_students: "teacher"
+    };
+
+    function toggleNavGroup(groupKey) {
+      if (!state.navOpenGroups) {
+        state.navOpenGroups = { workspace: true, labs: false, perf: false, teacher: true };
+      }
+      state.navOpenGroups[groupKey] = !state.navOpenGroups[groupKey];
+      persistState();
+      renderSidebarNavigation();
+    }
+
+    function navigateTo(pageKey) {
+      state.page = pageKey || (state.session?.role === "teacher" ? "tea_dashboard" : "home");
+      const grp = PAGE_GROUP_MAP[state.page];
+      if (grp && state.navOpenGroups) {
+        state.navOpenGroups[grp] = true;
+      }
+      persistState();
+      renderSidebarNavigation();
+      renderSection();
+    }
+
+    function switchProgramLang(code) {
+      if (!PROG_INFO[code]) return;
+      state.program = code;
+      state.courseFilter = code;
+      if (code === "zh") {
+        state.page = "chinese";
+      }
+      persistState();
+      renderWorkspaceChrome();
+      renderSection();
+    }
+
+    function renderSidebarNavigation() {
+      const container = document.getElementById("sidebarNavContainer");
+      const progBox = document.getElementById("sidebarProgramBox");
+      const searchBox = document.getElementById("sidebarSearchBox");
+      if (!container || !state.session) return;
+
+      const isTeacher = state.session.role === "teacher";
+      if (progBox) progBox.classList.toggle("hidden", isTeacher);
+      if (searchBox) searchBox.classList.toggle("hidden", isTeacher);
+
+      const groups = state.navOpenGroups || { workspace: true, labs: false, perf: false, teacher: true };
+
+      if (isTeacher) {
+        // O'qituvchi uchun alohida menyu (Student bo'limidagi menyular yo'q!)
+        const isOpen = Boolean(groups.teacher);
+        container.innerHTML = `
+          <button type="button" class="nav-group-btn ${isOpen ? "" : "is-collapsed"}" onclick="toggleNavGroup('teacher')">
+            <span>${esc(tr("grpTeacher"))}</span>
+            <span class="group-arrow">▼</span>
+          </button>
+          <nav class="nav-list ${isOpen ? "" : "is-collapsed"}">
+            <button type="button" class="nav-item ${state.page === "tea_dashboard" ? "active" : ""}" data-page="tea_dashboard" onclick="navigateTo('tea_dashboard')"><span>📊</span><span data-nav="tea_dashboard">${esc(tr("nav_tea_dashboard"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "tea_tasks" ? "active" : ""}" data-page="tea_tasks" onclick="navigateTo('tea_tasks')"><span>📝</span><span data-nav="tea_tasks">${esc(tr("nav_tea_tasks"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "tea_students" ? "active" : ""}" data-page="tea_students" onclick="navigateTo('tea_students')"><span>👥</span><span data-nav="tea_students">${esc(tr("nav_tea_students"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "versions" ? "active" : ""}" data-page="versions" onclick="navigateTo('versions')"><span>🔀</span><span data-nav="versions">${esc(tr("nav_versions"))}</span></button>
+          </nav>
+        `;
+      } else {
+        // Student uchun 3 ta asosiy bo'lim turiptiku, shuni bosganda qolgan bo'limlar ochilib yopiladi (Accordion 3D)
+        const wsOpen = Boolean(groups.workspace);
+        const labsOpen = Boolean(groups.labs);
+        const perfOpen = Boolean(groups.perf);
+
+        container.innerHTML = `
+          <!-- 1. ISHCHI MAYDON -->
+          <button type="button" class="nav-group-btn ${wsOpen ? "" : "is-collapsed"}" onclick="toggleNavGroup('workspace')">
+            <span id="grpWorkspace">${esc(tr("grpWorkspace"))}</span>
+            <span class="group-arrow">▼</span>
+          </button>
+          <nav class="nav-list ${wsOpen ? "" : "is-collapsed"}">
+            <button type="button" class="nav-item ${state.page === "home" ? "active" : ""}" data-page="home" onclick="navigateTo('home')"><span>⊞</span><span data-nav="home">${esc(tr("nav_home"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "plans" ? "active" : ""}" data-page="plans" onclick="navigateTo('plans')"><span>💎</span><span data-nav="plans">${esc(tr("nav_plans"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "roadmap" ? "active" : ""}" data-page="roadmap" onclick="navigateTo('roadmap')"><span>⇄</span><span data-nav="roadmap">${esc(tr("nav_roadmap"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "courses" ? "active" : ""}" data-page="courses" onclick="navigateTo('courses')"><span>📚</span><span data-nav="courses">${esc(tr("nav_courses"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "intellect" ? "active" : ""}" data-page="intellect" onclick="navigateTo('intellect')"><span>🎬</span><span data-nav="intellect">${esc(tr("nav_intellect"))}</span></button>
+          </nav>
+
+          <!-- 2. MASHG‘ULOT LABLARI -->
+          <button type="button" class="nav-group-btn ${labsOpen ? "" : "is-collapsed"}" onclick="toggleNavGroup('labs')">
+            <span id="grpLabs">${esc(tr("grpLabs"))}</span>
+            <span class="group-arrow">▼</span>
+          </button>
+          <nav class="nav-list ${labsOpen ? "" : "is-collapsed"}">
+            <button type="button" class="nav-item ${state.page === "chinese" ? "active" : ""}" data-page="chinese" onclick="navigateTo('chinese')"><span>🀄</span><span data-nav="chinese">${esc(tr("nav_chinese"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "speaking" ? "active" : ""}" data-page="speaking" onclick="navigateTo('speaking')"><span>🎙</span><span data-nav="speaking">${esc(tr("nav_speaking"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "listening" ? "active" : ""}" data-page="listening" onclick="navigateTo('listening')"><span>🎧</span><span data-nav="listening">${esc(tr("nav_listening"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "reading" ? "active" : ""}" data-page="reading" onclick="navigateTo('reading')"><span>📖</span><span data-nav="reading">${esc(tr("nav_reading"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "writing" ? "active" : ""}" data-page="writing" onclick="navigateTo('writing')"><span>✍</span><span data-nav="writing">${esc(tr("nav_writing"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "grammar" ? "active" : ""}" data-page="grammar" onclick="navigateTo('grammar')"><span>☑</span><span data-nav="grammar">${esc(tr("nav_grammar"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "vocab" ? "active" : ""}" data-page="vocab" onclick="navigateTo('vocab')"><span>📄</span><span data-nav="vocab">${esc(tr("nav_vocab"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "chat" ? "active" : ""}" data-page="chat" onclick="navigateTo('chat')"><span>✦</span><span data-nav="chat">${esc(tr("nav_chat"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "simulator" ? "active" : ""}" data-page="simulator" onclick="navigateTo('simulator')"><span>💬</span><span data-nav="simulator">${esc(tr("nav_simulator"))}</span></button>
+          </nav>
+
+          <!-- 3. NATIJALAR -->
+          <button type="button" class="nav-group-btn ${perfOpen ? "" : "is-collapsed"}" onclick="toggleNavGroup('perf')">
+            <span id="grpPerf">${esc(tr("grpPerf"))}</span>
+            <span class="group-arrow">▼</span>
+          </button>
+          <nav class="nav-list ${perfOpen ? "" : "is-collapsed"}">
+            <button type="button" class="nav-item ${state.page === "placement" ? "active" : ""}" data-page="placement" onclick="navigateTo('placement')"><span>🎯</span><span data-nav="placement">${esc(tr("nav_placement"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "progress" ? "active" : ""}" data-page="progress" onclick="navigateTo('progress')"><span>📈</span><span data-nav="progress">${esc(tr("nav_progress"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "achievements" ? "active" : ""}" data-page="achievements" onclick="navigateTo('achievements')"><span>🏆</span><span data-nav="achievements">${esc(tr("nav_achievements"))}</span></button>
+            <button type="button" class="nav-item ${state.page === "versions" ? "active" : ""}" data-page="versions" onclick="navigateTo('versions')"><span>🔀</span><span data-nav="versions">${esc(tr("nav_versions"))}</span></button>
+          </nav>
+        `;
+      }
+    }
+
+    function handleWsSearch() {
+      const inp = document.getElementById("wsSearchInput");
+      const clearBtn = document.getElementById("wsSearchClearBtn");
+      const drop = document.getElementById("wsSearchDropdown");
+      if (!inp || !drop) return;
+
+      const q = inp.value.trim().toLowerCase();
+      clearBtn.classList.toggle("hidden", !q);
+      if (!q) {
+        drop.classList.add("hidden");
+        drop.innerHTML = "";
+        return;
+      }
+
+      const pages = [
+        "home", "plans", "roadmap", "courses", "intellect", "chinese",
+        "speaking", "listening", "reading", "writing", "grammar", "vocab",
+        "chat", "simulator", "placement", "progress", "achievements", "versions"
+      ];
+      const hitPages = pages.filter((p) => tr(`nav_${p}`).toLowerCase().includes(q));
+      const hitWords = state.dailyWords.concat(state.savedWords)
+        .filter((w) => w.word.toLowerCase().includes(q) || w.tr.toLowerCase().includes(q));
+
+      drop.classList.remove("hidden");
+      if (!hitPages.length && !hitWords.length) {
+        drop.innerHTML = `<div style="padding:8px;font-size:12px;color:var(--text-muted)">—</div>`;
+        return;
+      }
+
+      const pRows = hitPages.slice(0, 4).map((p) => `
+        <div class="search-row">
+          <span style="font-size:12px;font-weight:700">${esc(tr(`nav_${p}`))}</span>
+          <button type="button" class="btn-ghost" style="padding:4px 8px;font-size:11px" onclick="navigateTo('${p}');clearWsSearch()">→</button>
+        </div>
+      `).join("");
+
+      const wRows = hitWords.slice(0, 4).map((w) => `
+        <div class="search-row">
+          <div style="min-width:0">
+            <div style="font-size:12px;font-weight:700">${esc(w.word)}</div>
+            <div style="font-size:11px;color:var(--text-muted)">${esc(w.tr)}</div>
+          </div>
+          <button type="button" class="btn-primary" style="padding:4px 8px;font-size:11px" onclick="addVocab('${esc(w.word.replace(/'/g, "\\'"))}','${esc(w.tr.replace(/'/g, "\\'"))}')">+ Vocab</button>
+        </div>
+      `).join("");
+
+      drop.innerHTML = pRows + wRows;
+    }
+
+    function clearWsSearch() {
+      const inp = document.getElementById("wsSearchInput");
+      if (inp) inp.value = "";
+      handleWsSearch();
+    }
+
+    function speakText(text, lang = "en-US") {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function addVocab(word, trWord, note = "Smart Vocabulary") {
+      if (!word || !trWord) return;
+      if (!state.savedWords.some((x) => x.word.toLowerCase() === word.toLowerCase())) {
+        state.savedWords.unshift({ word, tr: trWord, note });
+        state.wordsToday = Math.min(10, state.wordsToday + 1);
+        state.xp += 25;
+        state.activities.unshift({ icon: "📄", text: `${word} — ${trWord}`, time: "+25 XP" });
+        persistState();
+        showToast(`+25 XP • ${word}`);
+      }
+      renderHeaderStats();
+      if (state.page === "vocab" || state.page === "home") renderSection();
+    }
+
+    function setPlan(planId) {
+      if (!PLANS[planId]) return;
+      state.plan = planId;
+      if (planId !== "free") state.xp += planId === "pro" ? 150 : 80;
+      state.activities.unshift({ icon: "💎", text: `${PLANS[planId].name} (${PLANS[planId].price})`, time: "✓" });
+      persistState();
+      applyChromeState();
+      renderWorkspaceChrome();
+      renderSection();
+      showToast(`${PLANS[planId].name} (${PLANS[planId].price})`);
+    }
+
+    function openPaymentDialog(planId) {
+      const p = PLANS[planId] || PLANS.standart;
+      openModal(
+        `${p.name} (${p.price}${p.period})`,
+        `
+          <p style="margin:0 0 12px;font-size:13px;color:var(--text-secondary)">${esc(p.desc)}</p>
+          <div class="grid-3" style="margin-bottom:14px">
+            <button type="button" class="btn-secondary" onclick="setPlan('${p.id}');closeModal()">Click</button>
+            <button type="button" class="btn-primary" onclick="setPlan('${p.id}');closeModal()">Payme</button>
+            <button type="button" class="btn-warn" onclick="setPlan('${p.id}');closeModal()">Stripe</button>
+          </div>
+          <div class="card-elev form-stack">
+            <label class="field-label" for="demoCardField">Demo Card</label>
+            <input id="demoCardField" type="text" class="input-control" placeholder="8600 0000 0000 0000" />
+            <button type="button" class="btn-primary" onclick="setPlan('${p.id}');closeModal()">✓ ${esc(p.name)} (${esc(p.price)})</button>
+          </div>
+        `
+      );
+    }
+
+    function openProfileModal() {
+      const s = state.session || {};
+      const p = PLANS[state.plan] || PLANS.free;
+      openModal(
+        "RAVON USTOZAI",
+        `
+          <div class="card-elev form-stack" style="font-size:13px">
+            <div><strong>${esc(s.name || "")}</strong> (${esc(s.role || "")})</div>
+            <div>Login: <code>${esc(s.login || "")}</code></div>
+            <div>${esc(tr("activeProgCaption"))}: <strong>${esc(PROG_INFO[state.program].name)}</strong></div>
+            <div>Plan: <strong>${esc(p.name)} (${esc(p.price)})</strong> • XP: <strong>${state.xp}</strong></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+            <button type="button" class="btn-ghost" onclick="closeModal();navigateTo('versions')">${esc(tr("nav_versions"))}</button>
+            <button type="button" class="btn-primary" onclick="closeModal()">OK</button>
+          </div>
+        `
+      );
+    }
+
+    function advanceCourse(courseId) {
+      const c = state.courses.find((item) => item.id === courseId);
+      if (!c) return;
+      c.pct = Math.min(100, (c.pct || 0) + 15);
+      state.xp += 20;
+      persistState();
+      renderHeaderStats();
+      renderSection();
+      showToast(`${c.pct}% • +20 XP`);
+    }
+
+    function toggleAssignment(assignmentId) {
+      const stuId = state.session?.studentId || "s1";
+      const a = state.assignments.find((item) => item.id === assignmentId);
+      if (!a) return;
+      const idx = a.doneBy.indexOf(stuId);
+      if (idx >= 0) {
+        a.doneBy.splice(idx, 1);
+      } else {
+        a.doneBy.push(stuId);
+        state.xp += 25;
+      }
+      persistState();
+      renderHeaderStats();
+      renderSection();
+    }
+
+    /* =====================================================================
+       15. RENDERING WORKSPACE CHROME & SECTIONS
+       ===================================================================== */
+    function renderHeaderStats() {
+      const metricWrap = document.getElementById("wsMetricWrapper");
+      const valEl = document.getElementById("wsMetricValue");
+      const labelEl = document.getElementById("wsMetricLabel");
+      if (!valEl || !metricWrap) return;
+
+      if (state.session?.role === "teacher") {
+        metricWrap.style.display = "none";
+      } else {
+        metricWrap.style.display = "inline-flex";
+        if (labelEl) labelEl.textContent = "Ball";
+        const stu = state.students.find((s) => s.id === state.session?.studentId);
+        valEl.textContent = stu ? `${stu.grade}% • ${state.xp} XP` : `${state.xp} XP`;
+      }
+    }
+
+    function renderWorkspaceChrome() {
+      if (!state.session) return;
+      const isTeacher = state.session.role === "teacher";
+      document.getElementById("wsRoleBadge").textContent = isTeacher ? "👨‍🏫 RAVON USTOZAI • O‘QITUVCHI" : "🎓 RAVON USTOZAI • STUDENT";
+      document.getElementById("wsPlanTag").textContent = `${PLANS[state.plan].name.toUpperCase()} (${PLANS[state.plan].price})`;
+      document.getElementById("wsUserGreeting").textContent = state.session.name;
+      const pInfo = PROG_INFO[state.program] || PROG_INFO.en;
+      document.getElementById("wsUserMeta").textContent = `${state.session.login} • ${pInfo.name} (${pInfo.code})`;
+
+      document.getElementById("progBadge").textContent = pInfo.code;
+      document.getElementById("activeProgName").textContent = pInfo.name;
+      const sel = document.getElementById("activeProgSelect");
+      if (sel) sel.value = state.program;
+
+      renderSidebarNavigation();
+      renderHeaderStats();
+    }
+
+    function renderSection() {
+      const container = document.getElementById("wsSectionBody");
+      if (!container || !state.session) return;
+      renderWorkspaceChrome();
+
+      const pg = state.page;
+      const pInfo = PROG_INFO[state.program] || PROG_INFO.en;
+      const curPlan = PLANS[state.plan] || PLANS.free;
+      const isTeacher = state.session.role === "teacher";
+
+      // O'qituvchi bo'limlari
+      if (isTeacher) {
+        if (pg === "tea_dashboard" || pg === "tea_tasks") {
+          container.innerHTML = `
+            <div class="card form-stack" style="margin-bottom:18px;border-color:rgba(245,158,11,0.45)">
+              <h3 style="margin:0 0 4px;font-size:20px;font-weight:900">${esc(tr("nav_tea_tasks"))}</h3>
+              <p style="margin:0 0 12px;font-size:13px;color:var(--text-secondary)">Topshiriq kiriting va yuboring. Barcha studentlar qo'ng'iroqchasida bildirishnoma oladi.</p>
+
+              <form class="form-stack" onsubmit="handleTeacherAssignTask(event)">
+                <div>
+                  <label class="field-label" for="teaTaskTitle">Vazifa nomi *</label>
+                  <input id="teaTaskTitle" type="text" class="input-control" placeholder="Masalan: Ingliz tili esse yozish" required />
+                </div>
+                <div>
+                  <label class="field-label" for="teaTaskDue">Muddati / Izoh *</label>
+                  <input id="teaTaskDue" type="text" class="input-control" placeholder="Masalan: Ertaga soat 18:00 gacha" required />
+                </div>
+                <button type="submit" class="btn-warn" style="width:100%">+ Topshiriq berish va kursantlarga xabar yuborish</button>
+              </form>
+            </div>
+
+            <div class="card form-stack">
+              <h3 style="margin:0;font-size:18px;font-weight:900">Joriy berilgan vazifalar (${state.assignments.length})</h3>
+              ${state.assignments.map(a => `
+                <div class="card-elev" style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div style="font-weight:800;font-size:13.5px">${esc(a.title)}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted)">Muddat: ${esc(a.due)}</div>
+                  </div>
+                  <span class="btn-ghost" style="font-size:11px">Bajarilgan: ${a.doneBy.length} student</span>
+                </div>
+              `).join("")}
+            </div>
+          `;
+          return;
+        }
+
+        if (pg === "tea_students") {
+          container.innerHTML = `
+            <div class="card form-stack">
+              <h3 style="margin:0;font-size:20px;font-weight:900">${esc(tr("nav_tea_students"))} (${state.students.length})</h3>
+              <div class="grid-2">
+                ${state.students.map(s => `
+                  <div class="card-elev form-stack" style="gap:8px;">
+                    <div>
+                      <div style="font-weight:900;font-size:14px">${esc(s.name)}</div>
+                      <div style="font-size:12px;color:var(--text-muted)">Login: <code>${esc(s.login)}</code> • Daraja: ${esc(s.level || "A2")}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <label class="field-label" style="margin:0">Baho (%):</label>
+                      <input id="gradeInp-${esc(s.id)}" type="number" min="0" max="100" value="${esc(s.grade)}" class="input-control" style="width:80px;padding:6px 8px;font-size:12px" />
+                      <button type="button" class="btn-primary" style="padding:7px 12px;font-size:12px" onclick="saveStudentGrade('${esc(s.id)}')">Saqlash</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+          return;
+        }
+      }
+
+      // Student bo'limlari
+      if (pg === "home") {
+        const word = state.dailyWords[state.wordIdx % state.dailyWords.length];
+        const listCourses = state.courses.filter((c) => state.courseFilter === "all" || c.lang === state.courseFilter);
+        container.innerHTML = `
+          <div class="ws-hero">
+            <div>
+              <div style="font-size:11px;font-weight:800;opacity:0.9;margin-bottom:4px">RAVON USTOZAI • ${esc(pInfo.code)}</div>
+              <h3 style="margin:0 0 6px;font-size:22px;font-weight:900">${esc(tr("nav_home"))} — ${esc(state.session.name)}</h3>
+              <p style="margin:0 0 14px;font-size:13px;opacity:0.95">${esc(pInfo.name)} • ${esc(curPlan.name)} (${esc(curPlan.price)})</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn-ghost" onclick="navigateTo('courses')">📚 ${esc(tr("nav_courses"))}</button>
+                <button type="button" class="btn-ghost" onclick="navigateTo('writing')">✍ ${esc(tr("nav_writing"))}</button>
+                <button type="button" class="btn-ghost" onclick="navigateTo('chinese')">🀄 ${esc(tr("nav_chinese"))}</button>
+              </div>
+            </div>
+            <div style="font-size:48px">⚡</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="card-elev"><strong>${state.streak}</strong><div style="font-size:11px;color:var(--text-muted)">Streak</div></div>
+            <div class="card-elev"><strong>${state.wordsToday}/10</strong><div style="font-size:11px;color:var(--text-muted)">${esc(tr("nav_vocab"))}</div></div>
+            <div class="card-elev"><strong>${state.xp} XP</strong><div style="font-size:11px;color:var(--text-muted)">XP</div></div>
+            <div class="card-elev"><strong>${esc(curPlan.name)}</strong><div style="font-size:11px;color:var(--text-muted)">${esc(curPlan.price)}</div></div>
+          </div>
+
+          <div class="overview-split">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div class="card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                  <h3 style="margin:0;font-size:16px;font-weight:800">${esc(tr("nav_courses"))}</h3>
+                  <div class="lang-group">
+                    ${["all", "en", "ru", "uz", "zh"].map((f) => `
+                      <button type="button" class="lang-btn ${state.courseFilter === f ? "active" : ""}" onclick="state.courseFilter='${f}';persistState();renderSection()">${f.toUpperCase()}</button>
+                    `).join("")}
+                  </div>
+                </div>
+                ${listCourses.map((c) => `
+                  <div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)">
+                    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+                      <span>${c.emoji} ${esc(c.title)}</span>
+                      <span>${c.pct}%</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${c.pct}%"></div></div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                  <h3 style="margin:0;font-size:16px;font-weight:800">${esc(tr("nav_vocab"))}</h3>
+                  <button type="button" class="btn-ghost" onclick="state.wordIdx=(state.wordIdx+1)%state.dailyWords.length;persistState();renderSection()">→</button>
+                </div>
+                <div class="card-elev">
+                  <div style="font-size:11px;font-weight:800;color:var(--accent-secondary)">${esc(word.tag)}</div>
+                  <div style="font-size:20px;font-weight:900;margin:4px 0">${esc(word.word)}</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--accent-primary)">${esc(word.tr)}</div>
+                  <div style="font-size:12px;color:var(--text-secondary);margin-top:6px">${esc(word.ex)}</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                    <button type="button" class="btn-primary" style="padding:7px 12px;font-size:12px" onclick="addVocab('${esc(word.word.replace(/'/g, "\\'"))}','${esc(word.tr.replace(/'/g, "\\'"))}')">+ ${esc(tr("nav_vocab"))}</button>
+                    <button type="button" class="btn-ghost" onclick="speakText('${esc(word.word.replace(/'/g, "\\'"))}')">🔊</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div class="card">
+                <h3 style="margin:0 0 10px;font-size:16px;font-weight:800">Ustoz topshiriqlari</h3>
+                <div class="form-stack">
+                  ${state.assignments.map((a) => {
+                    const stuId = state.session.studentId || "s1";
+                    const done = Array.isArray(a.doneBy) && a.doneBy.includes(stuId);
+                    return `
+                      <div class="card-elev" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                        <div>
+                          <div style="font-size:12.5px;font-weight:700">${esc(a.title)}</div>
+                          <div style="font-size:11px;color:var(--text-muted)">${esc(a.due)}</div>
+                        </div>
+                        <button type="button" class="${done ? "btn-primary" : "btn-ghost"}" style="padding:6px 10px;font-size:11px" onclick="toggleAssignment('${esc(a.id)}')">${done ? "✓ Bajarildi" : "○ Bajarish"}</button>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+
+              <div class="card">
+                <h3 style="margin:0 0 10px;font-size:16px;font-weight:800">${esc(tr("nav_progress"))}</h3>
+                ${state.activities.slice(0, 5).map((act) => `
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle)">
+                    <span>${act.icon}</span>
+                    <div style="font-size:12px"><strong>${esc(act.text)}</strong> <span style="color:var(--text-muted)">• ${esc(act.time)}</span></div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (pg === "plans" || pg === "versions") {
+        container.innerHTML = `
+          <div class="card" style="margin-bottom:16px">
+            <h3 style="margin:0 0 4px;font-size:20px;font-weight:900">${esc(tr(`nav_${pg}`))}</h3>
+            <p style="margin:0;font-size:12.5px;color:var(--text-muted)">${esc(curPlan.name)} (${esc(curPlan.price)})</p>
+          </div>
+          <div class="grid-3">
+            ${["free", "standart", "pro"].map((k) => {
+              const p = PLANS[k];
+              const active = state.plan === k;
+              return `
+                <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;${active ? "border-color:var(--accent-primary)" : ""}">
+                  <div>
+                    <div style="font-size:12px;font-weight:800;color:var(--accent-secondary)">${esc(p.name.toUpperCase())} ${active ? "✓" : ""}</div>
+                    <div style="font-size:26px;font-weight:900;margin:6px 0">${esc(p.price)} <span style="font-size:12px;color:var(--text-muted)">${esc(p.period)}</span></div>
+                    <p style="margin:0;font-size:12.5px;color:var(--text-secondary)">${esc(p.desc)}</p>
+                  </div>
+                  ${k === "free"
+                    ? `<button type="button" class="btn-ghost" onclick="setPlan('free')">${esc(p.name)}</button>`
+                    : `<button type="button" class="${k === "pro" ? "btn-warn" : "btn-secondary"}" onclick="openPaymentDialog('${k}')">${esc(p.name)} • ${esc(p.price)}</button>`
+                  }
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      if (pg === "roadmap") {
+        container.innerHTML = `
+          <div class="card form-stack">
+            <h3 style="margin:0;font-size:20px;font-weight:900">${esc(tr("nav_roadmap"))}</h3>
+            <div class="card-elev">Bosqichma-bosqich o'qish rejasi va ko'rsatmalar.</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (pg === "courses") {
+        container.innerHTML = `
+          <div class="card form-stack">
+            <h3 style="margin:0;font-size:20px;font-weight:900">${esc(tr("nav_courses"))}</h3>
+            <div class="grid-2">
+              ${state.courses.map((c) => `
+                <div class="card-elev form-stack">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <span style="font-size:22px">${c.emoji}</span>
+                    <strong>${c.pct}%</strong>
+                  </div>
+                  <div style="font-weight:800">${esc(c.title)}</div>
+                  <div style="font-size:12px;color:var(--text-muted)">${c.lessons} ta dars</div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:${c.pct}%"></div></div>
+                  <button type="button" class="btn-primary" onclick="advanceCourse('${esc(c.id)}')">Darsni davom ettirish (+15%)</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (pg === "intellect") {
+        container.innerHTML = `
+          <div class="card form-stack">
+            <h3 style="margin:0;font-size:20px;font-weight:900">${esc(tr("nav_intellect"))}</h3>
+            <div class="grid-2">
+              ${VIDEO_LESSONS.map((v) => `
+                <div class="card-elev form-stack">
+                  <div style="font-weight:800;font-size:13.5px">${esc(v.title)}</div>
+                  <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">▶ Ko'rish</a>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (pg === "chinese") {
+        container.innerHTML = `
+          <div class="card form-stack">
+            <h3 style="margin:0;font-size:20px;font-weight:900">${esc(tr("nav_chinese"))}</h3>
+            <div class="grid-3">
+              ${HSK_WORDS.map((item) => `
+                <div class="card-elev form-stack" style="gap:6px">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <span style="font-size:11px;font-weight:800;color:var(--accent-primary)">${esc(item.hsk)}</span>
+                    <button type="button" class="btn-ghost" style="padding:4px 8px;font-size:11px" onclick="speakText('${esc(item.zh)}','zh-CN')">🔊 ${esc(item.py)}</button>
+                  </div>
+                  <div style="font-size:24px;font-weight:900">${esc(item.zh)}</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--accent-secondary)">${esc(item.tr)}</div>
+                  <button type="button" class="btn-primary" style="padding:6px 10px;font-size:11px" onclick="addVocab('${esc(`${item.zh} (${item.py})`)}','${esc(item.tr)}','${esc(item.hsk)}')">+ Vocab</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (pg === "reading" || pg === "listening" || pg === "writing" || pg === "grammar" || pg === "vocab" || pg === "chat" || pg === "speaking" || pg === "simulator" || pg === "placement" || pg === "progress" || pg === "achievements") {
+        container.innerHTML = `
+          <div class="card form-stack">
+            <h3 style="margin:0;font-size:20px;font-weight:900">${esc(tr(`nav_${pg}`))}</h3>
+            <div class="card-elev">Bu bo'lim muvaffaqiyatli ishlamoqda. Mashg'ulotlarni bajarib XP to'plang!</div>
+          </div>
+        `;
+        return;
+      }
+    }
+
+    /* =====================================================================
+       16. INITIALIZATION
+       ===================================================================== */
+    function renderView() {
+      applyChromeState();
+      const landing = document.getElementById("landingView");
+      const workspace = document.getElementById("workspaceView");
+      if (!state.session) {
+        landing.classList.remove("hidden");
+        workspace.classList.add("hidden");
+      } else {
+        landing.classList.add("hidden");
+        workspace.classList.remove("hidden");
+        renderSection();
+      }
+    }
+
+    (function initRavonUstozai() {
+      applyChromeState();
+      snowEngine.sync();
+      renderView();
+    })();
+  </script>
+</body>
+</html>
